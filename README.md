@@ -4,7 +4,7 @@ Moorings is a 6×6 logic puzzle set in a harbor at night. Each buoy needs its ow
 
 ## Setup
 
-You need PHP 8.3 or newer, Composer, and Node.js.
+You need PHP 8.4.1 or newer, Composer, and Node.js.
 
 ```sh
 composer install
