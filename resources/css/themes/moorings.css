@@ -1,0 +1,47 @@
+/*
+ * Moorings, the default theme: a harbor at night.
+ *
+ * Each theme defines the same variables on [data-theme="<id>"], so a theme can also be
+ * previewed inside any element (the settings picker does this).
+ */
+[data-theme='moorings'] {
+    --scheme: dark;
+    --bg: #0a1a2e;
+    --backdrop: linear-gradient(180deg, #0a1a2e 0%, #0f2e4a 55%, #0d4559 100%);
+    --text: #f5fafa;
+    --primary: #1f7a8c;
+    --on-primary: #ffffff;
+    --accent: #f2b545;
+    --on-accent: #0a1a2e;
+    --danger: #e8574a;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.05);
+    --surface: rgb(255 255 255 / 0.07);
+    --surface-strong: rgb(255 255 255 / 0.11);
+    --surface-hover: rgb(255 255 255 / 0.16);
+    --surface-border: rgb(255 255 255 / 0.09);
+    --strip: rgb(10 26 46 / 0.85);
+    --chip-number: rgb(0 0 0 / 0.25);
+    --scrim: rgb(5 12 22 / 0.65);
+    --panel: #0f2e4a;
+    --board: #0f2e4a;
+    --board-border: #1f7a8c;
+    --cell: #d6edf0;
+    --cell-hover: #e6f5f7;
+    --fixed-cell: #b8dbe0;
+    --mistake: #ffd9d1;
+}
+
+.moorings-swell {
+    fill: none;
+    stroke: #ffffff;
+    stroke-width: 2;
+    vector-effect: non-scaling-stroke;
+    animation: moorings-drift var(--drift) linear infinite;
+}
+
+@keyframes moorings-drift {
+    to {
+        transform: translateX(var(--shift));
+    }
+}

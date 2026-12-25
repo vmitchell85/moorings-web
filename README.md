@@ -32,3 +32,16 @@ The arguments are the level count and the random seed. With `300 2026` the scrip
 Each level's `solution` uses this key: `O` is a buoy, `1` a dinghy, a pair of matching letters (`A`, `B`) one longboat, and `.` water. [`LevelRepository`](app/Puzzles/LevelRepository.php) works out the buoys, boat kit, and counts from the solution. The page never sends solutions to the browser.
 
 If a new file changes a level's board, saved progress for that level is dropped.
+
+## Themes
+
+Players pick a theme in Settings, and the browser remembers the choice. Every theme uses the same rules, levels, and progress; only the art, colors, and wording change. Moorings is the default.
+
+Adding a theme takes four steps:
+
+1. Add its wording to [`resources/data/themes.json`](resources/data/themes.json): piece names, title, win and last-level messages, and 12 chapter names. The iOS app shares this file.
+2. Write `resources/js/themes/<id>.js` with the art for the fixed piece, the single, the double, the dot, and the page backdrop. [`shared.js`](resources/js/themes/shared.js) describes the interface, and [`moorings.js`](resources/js/themes/moorings.js) is the reference.
+3. Write `resources/css/themes/<id>.css` with the theme's palette on `[data-theme='<id>']`, copying the variables from [`moorings.css`](resources/css/themes/moorings.css).
+4. Import both files in [`resources/js/themes/index.js`](resources/js/themes/index.js) and [`resources/css/app.css`](resources/css/app.css).
+
+`php artisan test` checks that every theme in `themes.json` has complete wording and both files.

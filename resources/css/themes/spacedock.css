@@ -1,0 +1,94 @@
+/*
+ * Space Dock: a violet starfield with neon cyan and magenta, metal dock plates.
+ *
+ * app.css imports this file before its own rules, so selectors that override app.css
+ * rules are written with higher specificity than the rule they replace.
+ */
+[data-theme='spacedock'] {
+    --scheme: dark;
+    --bg: #07050f;
+    --backdrop: linear-gradient(180deg, #07050f 0%, #120a26 50%, #1d0b34 100%);
+    --text: #eef0ff;
+    --primary: #13d6f0;
+    --on-primary: #07050f;
+    --accent: #ff4fd8;
+    --on-accent: #12061e;
+    --danger: #e0203f;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(200 180 255 / 0.05);
+    --surface: rgb(200 180 255 / 0.08);
+    --surface-strong: rgb(200 180 255 / 0.12);
+    --surface-hover: rgb(200 180 255 / 0.18);
+    --surface-border: rgb(200 180 255 / 0.12);
+    --strip: rgb(10 6 22 / 0.85);
+    --chip-number: rgb(0 0 0 / 0.3);
+    --scrim: rgb(3 2 10 / 0.7);
+    --panel: #140c2a;
+    --board: #0e0820;
+    --board-border: #13d6f0;
+    --cell: #c4c7de;
+    --cell-hover: #d6d9ec;
+    --fixed-cell: #b4b9d8;
+    --mistake: #ffbfca;
+}
+
+@keyframes spacedock-alert {
+    50% {
+        opacity: 0.45;
+        transform: scale(0.95);
+    }
+}
+
+@keyframes spacedock-twinkle {
+    50% {
+        opacity: 0.1;
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='spacedock']) to ([data-theme]) {
+    /* Station frame with a neon edge. */
+    :scope .board,
+    :scope .mini-board {
+        box-shadow:
+            0 0 14px rgb(19 214 240 / 0.45),
+            inset 0 0 10px rgb(19 214 240 / 0.18),
+            0 20px 40px -20px rgb(0 0 0 / 0.8);
+    }
+
+    /* Dock plates: a sheen plus faint panel seams. */
+    :scope .cell {
+        background-image:
+            linear-gradient(135deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 45%),
+            linear-gradient(90deg, transparent 49.4%, rgb(40 30 90 / 0.14) 49.4% 50.6%, transparent 50.6%),
+            linear-gradient(0deg, transparent 49.4%, rgb(40 30 90 / 0.14) 49.4% 50.6%, transparent 50.6%);
+    }
+
+    :scope .cell:not(.buoy):not(.boat-cell):hover {
+        background-color: var(--cell-hover);
+    }
+
+    /* The planet square gets a faint orbit glow. */
+    :scope .cell.buoy {
+        background-image:
+            radial-gradient(circle, rgb(19 214 240 / 0.38) 0%, rgb(19 214 240 / 0.12) 48%, transparent 70%),
+            linear-gradient(135deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 45%);
+    }
+
+    /* Red alert tint on a mistake square. */
+    :scope .cell.bad {
+        background-image:
+            radial-gradient(circle, rgb(255 31 61 / 0.05) 30%, rgb(255 31 61 / 0.35) 100%),
+            linear-gradient(135deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 45%);
+    }
+
+    :scope .spacedock-alert {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: spacedock-alert 1s ease-in-out infinite;
+    }
+
+    :scope .spacedock-twinkle {
+        animation: spacedock-twinkle var(--tw) ease-in-out var(--td) infinite;
+    }
+}

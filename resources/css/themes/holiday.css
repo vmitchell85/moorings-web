@@ -1,0 +1,79 @@
+/*
+ * Holiday: "Tree Toppers", the original Christmas design. Pine trees, gold stars, snow at night.
+ */
+[data-theme='holiday'] {
+    --scheme: dark;
+    --bg: #0a211f;
+    --backdrop: linear-gradient(180deg, #0a211f 0%, #0d382b 100%);
+    --text: #f5f7ff;
+    --primary: #125c38;
+    --on-primary: #ffffff;
+    --accent: #ffcc40;
+    --on-accent: #0a211f;
+    --danger: #c72130;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.05);
+    --surface: rgb(255 255 255 / 0.07);
+    --surface-strong: rgb(255 255 255 / 0.12);
+    --surface-hover: rgb(255 255 255 / 0.17);
+    --surface-border: rgb(255 255 255 / 0.1);
+    --strip: rgb(10 33 31 / 0.85);
+    --chip-number: rgb(0 0 0 / 0.25);
+    --scrim: rgb(4 14 13 / 0.65);
+    --panel: #0d382b;
+    --board: rgb(199 33 48 / 0.85);
+    --board-border: rgb(255 204 64 / 0.7);
+    --cell: #f5f7ff;
+    --cell-hover: #ffffff;
+    --fixed-cell: #dbe8f2;
+    --mistake: #ffd6d6;
+}
+
+@keyframes holiday-fall {
+    from {
+        transform: translateY(var(--from));
+    }
+    to {
+        transform: translateY(var(--to));
+    }
+}
+
+@keyframes holiday-sway {
+    from {
+        transform: translateX(calc(var(--drift) * -0.5));
+    }
+    to {
+        transform: translateX(calc(var(--drift) * 0.5));
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='holiday']) to ([data-theme]) {
+    /* Level select: open tiles in berry, solved tiles in pine with a gold border. */
+    :scope .tile.open {
+        background: #c72130;
+        color: #ffffff;
+    }
+
+    :scope .tile.solved {
+        background: #125c38;
+    }
+
+    /* The board area reuses --board as its size, so set the panel color directly. */
+    :scope .board {
+        background: rgb(199 33 48 / 0.85);
+    }
+
+    /* Berry text is too dark on the night background; lighten it where danger is used as text. */
+    :scope .dock-count.over {
+        color: #ff7a85;
+    }
+
+    :scope .holiday-fall {
+        animation: holiday-fall var(--fall) linear infinite;
+    }
+
+    :scope .holiday-sway {
+        animation: holiday-sway var(--sway) ease-in-out infinite alternate;
+    }
+}

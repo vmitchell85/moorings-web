@@ -1,31 +1,37 @@
 @import 'tailwindcss';
+@import './themes/moorings.css';
+@import './themes/parked.css';
+@import './themes/scoops.css';
+@import './themes/campsite.css';
+@import './themes/spacedock.css';
+@import './themes/garden.css';
+@import './themes/pets.css';
+@import './themes/picnic.css';
+@import './themes/holiday.css';
 
 @theme {
     --font-sans: ui-rounded, 'Nunito', 'SF Pro Rounded', system-ui, sans-serif;
-    --color-navy: #0a1a2e;
-    --color-deep: #0f2e4a;
-    --color-teal: #1f7a8c;
-    --color-water: #d6edf0;
-    --color-shallows: #b8dbe0;
-    --color-amber: #f2b545;
-    --color-wood: #cc782e;
-    --color-cream: #fff5db;
-    --color-coral: #e8574a;
-    --color-foam: #f5fafa;
-    --color-mistake: #ffd9d1;
 }
 
 /* ---------- Page and harbor background ---------- */
 
 html {
-    background: var(--color-navy);
-    color-scheme: dark;
+    background: var(--bg);
+    color-scheme: var(--scheme, dark);
+}
+
+/* Every theme sets its palette on [data-theme="…"]; these derive from it. */
+[data-theme] {
+    --muted: color-mix(in srgb, var(--text) 74%, transparent);
+    --faint: color-mix(in srgb, var(--text) 48%, transparent);
+    --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+    color: var(--text);
 }
 
 body {
     min-height: 100dvh;
     font-family: var(--font-sans);
-    color: var(--color-foam);
+    color: var(--text);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
 }
@@ -34,27 +40,13 @@ body {
     position: fixed;
     inset: 0;
     z-index: -1;
-    background: linear-gradient(180deg, #0a1a2e 0%, #0f2e4a 55%, #0d4559 100%);
+    background: var(--backdrop);
     overflow: hidden;
 }
 
-.harbor-waves {
+.harbor > svg {
     width: 100%;
     height: 100%;
-}
-
-.harbor-wave {
-    fill: none;
-    stroke: #fff;
-    stroke-width: 2;
-    vector-effect: non-scaling-stroke;
-    animation: drift var(--drift) linear infinite;
-}
-
-@keyframes drift {
-    to {
-        transform: translateX(var(--shift));
-    }
 }
 
 .app {
@@ -107,16 +99,18 @@ body {
 }
 
 .btn-teal {
-    background: var(--color-teal);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .btn-coral {
-    background: var(--color-coral);
+    background: var(--danger);
+    color: var(--on-danger);
 }
 
 .btn-amber {
-    background: var(--color-amber);
-    color: var(--color-navy);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .icon-btn {
@@ -128,8 +122,8 @@ body {
     height: 2.5rem;
     padding: 0 0.6rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.1);
-    color: var(--color-foam);
+    background: var(--surface-strong);
+    color: var(--text);
     font-weight: 800;
     font-size: 1.1rem;
     cursor: pointer;
@@ -137,7 +131,7 @@ body {
 }
 
 .icon-btn:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.18);
+    background: var(--surface-hover);
 }
 
 .icon-btn:disabled {
@@ -146,7 +140,7 @@ body {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-amber);
+    outline: 3px solid var(--accent);
     outline-offset: 2px;
 }
 
@@ -193,7 +187,7 @@ body {
 
 .tagline {
     margin-top: 0.2rem;
-    color: rgb(245 250 250 / 0.7);
+    color: var(--muted);
     font-weight: 600;
 }
 
@@ -201,8 +195,8 @@ body {
     margin-top: 1.5rem;
     padding: 1rem 1.1rem 1.1rem;
     border-radius: 1.1rem;
-    background: rgb(255 255 255 / 0.07);
-    border: 1px solid rgb(255 255 255 / 0.09);
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
 }
 
 .progress-row {
@@ -213,21 +207,21 @@ body {
 
 .progress-value {
     font-variant-numeric: tabular-nums;
-    color: rgb(245 250 250 / 0.8);
+    color: var(--muted);
 }
 
 .bar {
     margin-top: 0.6rem;
     height: 0.6rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.1);
+    background: var(--surface-strong);
     overflow: hidden;
 }
 
 .bar-fill {
     height: 100%;
     border-radius: inherit;
-    background: var(--color-amber);
+    background: var(--accent);
     transition: width 0.4s;
 }
 
@@ -238,7 +232,7 @@ body {
 
 .harbor-done {
     margin-top: 0.8rem;
-    color: var(--color-amber);
+    color: var(--accent);
     font-weight: 800;
     text-align: center;
 }
@@ -253,9 +247,9 @@ body {
     padding: 0.7rem 1rem;
     overflow-x: auto;
     scrollbar-width: none;
-    background: rgb(10 26 46 / 0.85);
+    background: var(--strip);
     backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+    border-bottom: 1px solid var(--surface-border);
 }
 
 .chapter-strip::-webkit-scrollbar {
@@ -270,8 +264,8 @@ body {
     height: 2.2rem;
     padding: 0 0.8rem 0 0.35rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.08);
-    color: var(--color-foam);
+    background: var(--surface);
+    color: var(--text);
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
@@ -280,15 +274,16 @@ body {
 }
 
 .chip:hover {
-    background: rgb(255 255 255 / 0.15);
+    background: var(--surface-hover);
 }
 
 .chip.active {
-    background: var(--color-teal);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .chip.locked {
-    color: rgb(245 250 250 / 0.5);
+    color: var(--faint);
 }
 
 .chip-number {
@@ -297,13 +292,13 @@ body {
     width: 1.55rem;
     height: 1.55rem;
     border-radius: 999px;
-    background: rgb(0 0 0 / 0.25);
+    background: var(--chip-number);
     font-size: 0.8rem;
 }
 
 .chip.complete .chip-number {
-    background: var(--color-amber);
-    color: var(--color-navy);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .chip-count {
@@ -339,14 +334,15 @@ body {
     width: 1.7rem;
     height: 1.7rem;
     border-radius: 0.5rem;
-    background: var(--color-teal);
+    background: var(--primary);
+    color: var(--on-primary);
     font-size: 0.9rem;
 }
 
 .chapter-meta {
     font-size: 0.85rem;
     font-weight: 700;
-    color: rgb(245 250 250 / 0.6);
+    color: var(--faint);
     font-variant-numeric: tabular-nums;
 }
 
@@ -394,22 +390,23 @@ body {
 }
 
 .tile.open {
-    background: var(--color-teal);
+    background: var(--primary);
+    color: var(--on-primary);
 }
 
 .tile.solved {
-    background: var(--color-deep);
-    border-color: var(--color-amber);
+    background: var(--panel);
+    border-color: var(--accent);
 }
 
 .tile.solved .tile-sub {
-    color: var(--color-amber);
+    color: var(--accent);
     opacity: 1;
 }
 
 .tile.locked {
-    background: rgb(255 255 255 / 0.05);
-    color: rgb(245 250 250 / 0.35);
+    background: var(--surface-faint);
+    color: var(--faint);
 }
 
 a.tile:hover {
@@ -426,7 +423,7 @@ a.tile:active {
 
 @keyframes flash {
     50% {
-        border-color: var(--color-coral);
+        border-color: var(--danger);
     }
 }
 
@@ -436,8 +433,8 @@ a.tile:active {
     gap: 0.6rem;
     padding: 1rem;
     border-radius: 0.9rem;
-    background: rgb(255 255 255 / 0.05);
-    color: rgb(245 250 250 / 0.55);
+    background: var(--surface-faint);
+    color: var(--faint);
     font-weight: 700;
     font-size: 0.95rem;
 }
@@ -470,7 +467,7 @@ a.tile:active {
 .game-title p {
     font-size: 0.8rem;
     font-weight: 700;
-    color: rgb(245 250 250 / 0.6);
+    color: var(--faint);
     white-space: nowrap;
 }
 
@@ -498,20 +495,20 @@ a.tile:active {
     gap: 0.15rem;
     padding: 0.5rem 0.25rem 0.55rem;
     border-radius: 1rem;
-    background: rgb(255 255 255 / 0.07);
+    background: var(--surface);
     border: 2px solid transparent;
-    color: var(--color-foam);
+    color: var(--text);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
 
 .dock-btn:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.12);
+    background: var(--surface-strong);
 }
 
 .dock-btn.selected {
-    border-color: var(--color-amber);
-    background: rgb(242 181 69 / 0.14);
+    border-color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .dock-btn:disabled {
@@ -543,23 +540,23 @@ a.tile:active {
 }
 
 .dock-count.under {
-    color: var(--color-foam);
+    color: var(--text);
 }
 
 .dock-count.met {
-    color: var(--color-amber);
+    color: var(--accent);
 }
 
 .dock-count.over {
-    color: var(--color-coral);
+    color: var(--danger);
 }
 
 .board-area {
     --chip: 1.9rem;
-    --board: min(calc(100vw - 2rem - var(--chip) - 0.4rem), 26rem);
+    --board-size: min(calc(100vw - 2rem - var(--chip) - 0.4rem), 26rem);
     display: grid;
-    grid-template-columns: var(--chip) var(--board);
-    grid-template-rows: var(--chip) var(--board);
+    grid-template-columns: var(--chip) var(--board-size);
+    grid-template-rows: var(--chip) var(--board-size);
     gap: 0.4rem;
     justify-content: center;
     margin: 1.1rem auto 0;
@@ -568,7 +565,7 @@ a.tile:active {
 /* With room to spare, balance the row counts so the board itself sits centered. */
 @media (min-width: 30rem) {
     .board-area {
-        grid-template-columns: var(--chip) var(--board) var(--chip);
+        grid-template-columns: var(--chip) var(--board-size) var(--chip);
     }
 }
 
@@ -606,18 +603,18 @@ a.tile:active {
 }
 
 .count.under {
-    background: rgb(255 255 255 / 0.12);
-    color: var(--color-foam);
+    background: var(--surface-strong);
+    color: var(--text);
 }
 
 .count.met {
-    background: var(--color-amber);
-    color: var(--color-navy);
+    background: var(--accent);
+    color: var(--on-accent);
 }
 
 .count.over {
-    background: var(--color-coral);
-    color: #fff;
+    background: var(--danger);
+    color: var(--on-danger);
 }
 
 .board {
@@ -627,9 +624,9 @@ a.tile:active {
     grid-template-rows: repeat(6, minmax(0, 1fr));
     gap: 4px;
     padding: 6px;
-    border: 2px solid var(--color-teal);
+    border: 2px solid var(--board-border);
     border-radius: 16px;
-    background: var(--color-deep);
+    background: var(--board);
     box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.7);
 }
 
@@ -638,7 +635,7 @@ a.tile:active {
     display: grid;
     place-items: center;
     border-radius: 0.55rem;
-    background: var(--color-water);
+    background: var(--cell);
     cursor: pointer;
     transition: background 0.15s;
     min-width: 0;
@@ -651,25 +648,25 @@ a.tile:active {
 }
 
 .cell:not(.buoy):not(.boat-cell):hover {
-    background: #e6f5f7;
+    background: var(--cell-hover);
 }
 
 .cell.buoy {
-    background: var(--color-shallows);
+    background: var(--fixed-cell);
     cursor: default;
 }
 
 .cell.bad {
-    background: var(--color-mistake);
+    background: var(--mistake);
 }
 
 .cell.pending {
-    outline: 2.5px dashed var(--color-amber);
+    outline: 2.5px dashed var(--accent);
     outline-offset: -3px;
 }
 
 .cell.pending-target {
-    box-shadow: inset 0 0 0 2px rgb(242 181 69 / 0.6);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent);
 }
 
 .ghost {
@@ -719,7 +716,7 @@ a.tile:active {
     text-align: center;
     font-size: 0.9rem;
     font-weight: 600;
-    color: rgb(245 250 250 / 0.75);
+    color: var(--muted);
 }
 
 .actions {
@@ -733,8 +730,8 @@ a.tile:active {
 .win-card {
     padding: 1.1rem 1.1rem 1.2rem;
     border-radius: 1.2rem;
-    background: rgb(255 255 255 / 0.08);
-    border: 1px solid rgb(242 181 69 / 0.4);
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
     text-align: center;
 }
 
@@ -780,12 +777,12 @@ a.tile:active {
     margin-top: 0.4rem;
     font-size: 1.85rem;
     font-weight: 900;
-    color: var(--color-amber);
+    color: var(--accent);
 }
 
 .win-card p {
     font-weight: 600;
-    color: rgb(245 250 250 / 0.8);
+    color: var(--muted);
 }
 
 /* ---------- Dialogs ---------- */
@@ -796,14 +793,14 @@ a.tile:active {
     max-height: calc(100dvh - 2rem);
     padding: 1.4rem 1.3rem 1.3rem;
     border-radius: 1.3rem;
-    background: var(--color-deep);
-    border: 1px solid rgb(255 255 255 / 0.1);
-    color: var(--color-foam);
+    background: var(--panel);
+    border: 1px solid var(--surface-border);
+    color: var(--text);
     box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.8);
 }
 
 .sheet::backdrop {
-    background: rgb(5 12 22 / 0.65);
+    background: var(--scrim);
     backdrop-filter: blur(3px);
 }
 
@@ -838,7 +835,7 @@ a.tile:active {
     width: 3.2rem;
     height: 2.6rem;
     border-radius: 0.7rem;
-    background: var(--color-water);
+    background: var(--cell);
     padding: 0.2rem;
 }
 
@@ -859,7 +856,7 @@ a.tile:active {
 .setting p {
     font-size: 0.88rem;
     font-weight: 600;
-    color: rgb(245 250 250 / 0.7);
+    color: var(--muted);
 }
 
 .setting {
@@ -870,7 +867,7 @@ a.tile:active {
     margin-top: 1.1rem;
     padding: 0.9rem 1rem;
     border-radius: 0.9rem;
-    background: rgb(255 255 255 / 0.06);
+    background: var(--surface);
     cursor: pointer;
 }
 
@@ -896,7 +893,7 @@ a.tile:active {
     width: 3.1rem;
     height: 1.85rem;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.2);
+    background: var(--surface-strong);
     cursor: pointer;
     transition: background 0.2s;
 }
@@ -914,11 +911,80 @@ a.tile:active {
 }
 
 .switch:checked {
-    background: var(--color-amber);
+    background: var(--accent);
 }
 
 .switch:checked::after {
     transform: translateX(1.25rem);
+}
+
+.setting-group {
+    margin-top: 1.1rem;
+}
+
+.setting-group h3 {
+    font-weight: 800;
+    margin-bottom: 0.6rem;
+}
+
+.theme-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.theme-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.35rem 0.35rem 0.5rem;
+    border-radius: 0.9rem;
+    border: 2.5px solid transparent;
+    background: var(--panel);
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.15s;
+}
+
+.theme-card:hover {
+    transform: translateY(-1px);
+}
+
+.theme-card[aria-checked='true'] {
+    border-color: var(--accent);
+}
+
+.theme-preview {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    border-radius: 0.6rem;
+    background: var(--backdrop);
+    overflow: hidden;
+}
+
+.mini-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 2px;
+    width: 86%;
+    aspect-ratio: 4 / 3;
+    padding: 3px;
+    border: 1.5px solid var(--board-border);
+    border-radius: 8px;
+    background: var(--board);
+    pointer-events: none;
+}
+
+.mini-board .cell {
+    border-radius: 3px;
+}
+
+.theme-name {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--text);
+    text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

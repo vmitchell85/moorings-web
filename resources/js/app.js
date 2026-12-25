@@ -1,5 +1,5 @@
 import { SIZE, areSideBySide, evaluate, rowOf, colOf } from './moorings/rules.js';
-import { pieceDefs, buoySvg, dinghySvg, longboatSvg, dotSvg } from './moorings/pieces.js';
+import themeArt from './themes/index.js';
 
 const app = document.getElementById('app');
 const levels = JSON.parse(document.getElementById('levels-data').textContent);
@@ -7,20 +7,65 @@ const baseUrl = app.dataset.baseUrl.replace(/\/$/, '');
 const basePath = new URL(baseUrl, location.href).pathname.replace(/\/$/, '');
 
 const CHAPTER_SIZE = 25;
-const HARBORS = [
-    'Calm Harbor', 'Inner Bay', 'Breakwater', 'Lighthouse Point', 'Open Sound', 'Tidal Narrows',
-    'Kelp Shallows', 'Outer Banks', 'Fog Bank', 'Squall Line', 'Deep Water', 'Storm Coast',
-];
 const STORAGE_KEY = 'moorings:v1';
 
-const HINTS = {
-    dinghy: 'Tap a square to moor a dinghy. Tap a boat to remove it.',
-    longboat: 'Tap two side-by-side squares for a longboat.',
-    longboatPending: 'Now tap a square beside the marked one.',
-    dot: 'Tap squares to mark them empty.',
+/* ---------- Themes ---------- */
+
+const THEME_KEY = 'moorings:theme';
+const themeData = JSON.parse(document.getElementById('themes-data').textContent);
+const themes = themeData.themes
+    .map((wording) => ({ ...wording, art: themeArt.find((art) => art.id === wording.id) }))
+    .filter((t) => t.art);
+const themeById = (id) => themes.find((t) => t.id === id) ?? themes.find((t) => t.id === themeData.default);
+let theme = themeById(safeGet(THEME_KEY));
+
+document.body.insertAdjacentHTML(
+    'afterbegin',
+    `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${themes.map((t) => t.art.defs ?? '').join('')}</defs></svg>`,
+);
+
+function safeGet(key) {
+    try {
+        return localStorage.getItem(key);
+    } catch {
+        return null;
+    }
+}
+
+const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const article = (word) => (/^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`);
+
+/** The art for the current theme, and every sentence built from its piece names. */
+const art = () => theme.art;
+const words = {
+    hint: (tool, pending) =>
+        ({
+            single: `Tap a square to ${theme.verb} ${article(theme.single.one)}. Tap ${article(theme.piece.one)} to remove it.`,
+            double: pending ? 'Now tap a square beside the marked one.' : `Tap two side-by-side squares for ${article(theme.double.one)}.`,
+            dot: 'Tap squares to mark them empty.',
+        })[tool],
+    mistakeNote: (t = theme) => `Marks ${t.piece.many} that touch another ${t.piece.one} or have no ${t.fixed.one} beside them.`,
 };
 
-document.body.insertAdjacentHTML('afterbegin', pieceDefs);
+function applyTheme(id) {
+    theme = themeById(id);
+    document.documentElement.dataset.theme = theme.id;
+    try {
+        localStorage.setItem(THEME_KEY, theme.id);
+    } catch {
+        /* The theme still applies for this visit. */
+    }
+    renderBackdrop();
+}
+
+function renderBackdrop() {
+    document.getElementById('backdrop').innerHTML = art().backdrop();
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+}
+
+document.documentElement.dataset.theme = theme.id;
+renderBackdrop();
 
 /* ---------- Saved progress ---------- */
 
@@ -102,8 +147,10 @@ const isUnlocked = (number) => number === 1 || isSolved(number - 1);
 const solvedCount = () => levels.filter((level) => isSolved(level.number)).length;
 const chapterOf = (number) => Math.ceil(number / CHAPTER_SIZE);
 const chapterCount = () => Math.ceil(levels.length / CHAPTER_SIZE);
-const harborName = (chapter) =>
-    HARBORS[(chapter - 1) % HARBORS.length] + (chapter > HARBORS.length ? ` ${Math.ceil(chapter / HARBORS.length)}` : '');
+const harborName = (chapter) => {
+    const names = theme.chapters;
+    return names[(chapter - 1) % names.length] + (chapter > names.length ? ` ${Math.ceil(chapter / names.length)}` : '');
+};
 
 /** The first level that is open but not solved, or null when every level is solved. */
 function continueLevel() {
@@ -141,7 +188,7 @@ window.addEventListener('popstate', route);
 
 function showSelect(focusNumber = null) {
     game = null;
-    document.title = 'Moorings';
+    document.title = theme.title;
     const solved = solvedCount();
     const next = continueLevel();
     const chapters = chapterCount();
@@ -166,12 +213,12 @@ function showSelect(focusNumber = null) {
                     <button class="icon-btn" data-action="settings" aria-label="Settings">${gearIcon()}</button>
                 </div>
                 <div class="hero-pieces">
-                    <span class="hero-buoy">${buoySvg()}</span>
-                    <span class="hero-dinghy">${dinghySvg()}</span>
-                    <span class="hero-longboat">${longboatSvg()}</span>
+                    <span class="hero-buoy">${art().fixed()}</span>
+                    <span class="hero-dinghy">${art().single({ variant: 0 })}</span>
+                    <span class="hero-longboat">${art().double({ variant: 1 })}</span>
                 </div>
-                <h1 class="title">Moorings</h1>
-                <p class="tagline">Tie every boat to its buoy</p>
+                <h1 class="title">${theme.title}</h1>
+                <p class="tagline">${theme.tagline}</p>
             </header>
 
             <section class="card progress-card">
@@ -180,7 +227,7 @@ function showSelect(focusNumber = null) {
                     <span class="progress-value">${solved} of ${levels.length} solved</span>
                 </div>
                 <div class="bar"><div class="bar-fill" style="width: ${(solved / levels.length) * 100}%"></div></div>
-                ${next ? `<a class="btn btn-amber continue" href="${levelPath(next)}" data-link>${solved === 0 ? 'Start' : 'Continue'} · Level ${next}</a>` : '<p class="harbor-done">Harbor complete! Every level is solved.</p>'}
+                ${next ? `<a class="btn btn-amber continue" href="${levelPath(next)}" data-link>${solved === 0 ? 'Start' : 'Continue'} · Level ${next}</a>` : `<p class="harbor-done">${theme.last[0]} Every level is solved.</p>`}
             </section>
 
             ${strip}
@@ -232,8 +279,8 @@ function levelTile(level) {
             <span class="tile-number">${n}</span><span class="tile-sub">${checkIcon()}</span></a>`;
     }
     if (isUnlocked(n)) {
-        return `<a class="tile open" href="${levelPath(n)}" data-link data-tile="${n}" aria-label="Level ${n}, ${level.buoys.length} buoys">
-            <span class="tile-number">${n}</span><span class="tile-sub">${level.buoys.length} buoys</span></a>`;
+        return `<a class="tile open" href="${levelPath(n)}" data-link data-tile="${n}" aria-label="Level ${n}, ${level.buoys.length} ${theme.fixed.many}">
+            <span class="tile-number">${n}</span><span class="tile-sub">${level.buoys.length} ${theme.fixed.many}</span></a>`;
     }
     return `<div class="tile locked" data-tile="${n}" aria-label="Level ${n}, locked">
         <span class="tile-number">${n}</span><span class="tile-sub">${lockIcon()}</span></div>`;
@@ -295,7 +342,7 @@ function openLevel(number) {
         placed: null,
     };
     lastLevelNumber = number;
-    document.title = `Level ${number} · Moorings`;
+    document.title = `Level ${number} · ${theme.title}`;
     renderGame();
     window.scrollTo(0, 0);
 }
@@ -407,39 +454,40 @@ function renderGame() {
         let label = `Row ${row + 1}, column ${col + 1}`;
         if (isBuoy(cell)) {
             classes.push('buoy');
-            content = buoySvg();
-            label += ', buoy';
+            content = art().fixed();
+            label += `, ${theme.fixed.one}`;
         } else if (boatIndex !== -1) {
             classes.push('boat-cell');
             if (highlight && result.badBoats.has(boatIndex)) classes.push('bad');
-            label += `, ${game.boats[boatIndex].kind}`;
+            label += `, ${game.boats[boatIndex].kind === 'dinghy' ? theme.single.one : theme.double.one}`;
         } else if (game.pending === cell) {
             classes.push('pending');
-            content = dinghySvg({ ghost: true });
-            label += ', longboat start';
+            content = art().single({ ghost: true, variant: cell % 3 });
+            label += `, ${theme.double.one} start`;
         } else if (game.dots.has(cell)) {
             classes.push('dot');
-            content = dotSvg();
+            content = art().dot();
             label += ', marked empty';
         }
         if (game.pending !== null && game.pending !== cell && boatIndex === -1 && !isBuoy(cell) && areSideBySide(game.pending, cell)) {
             classes.push('pending-target');
         }
-        cells.push(`<button class="${classes.join(' ')}" style="grid-area: ${row + 1} / ${col + 1}" data-cell="${cell}" aria-label="${label}"${result.solved ? ' tabindex="-1"' : ''}>${content}</button>`);
+        cells.push(`<button class="${classes.join(' ')}" style="grid-area: ${row + 1} / ${col + 1}" data-cell="${cell}" data-tint="${(row + col) % 3}" aria-label="${label}"${result.solved ? ' tabindex="-1"' : ''}>${content}</button>`);
     }
 
     const boats = game.boats.map((boat, i) => {
         const bad = highlight && result.badBoats.has(i);
+        const variant = boat.cells[0] % 3;
         const motion = result.solved ? ' bob' : boat.cells.includes(game.placed) ? ' placed' : '';
         const [first, second] = boat.cells;
         const row = rowOf(first);
         const col = colOf(first);
         if (boat.kind === 'dinghy') {
-            return `<div class="boat${motion}" style="grid-area: ${row + 1} / ${col + 1}; --i: ${i}">${dinghySvg({ bad })}</div>`;
+            return `<div class="boat${motion}" style="grid-area: ${row + 1} / ${col + 1}; --i: ${i}">${art().single({ bad, variant })}</div>`;
         }
         const vertical = second - first === SIZE;
         const area = vertical ? `${row + 1} / ${col + 1} / span 2 / span 1` : `${row + 1} / ${col + 1} / span 1 / span 2`;
-        return `<div class="boat${motion}" style="grid-area: ${area}; --i: ${i}">${longboatSvg({ bad, vertical })}</div>`;
+        return `<div class="boat${motion}" style="grid-area: ${area}; --i: ${i}">${art().double({ bad, vertical, variant })}</div>`;
     });
 
     const dockButton = (tool, label, icon, counter) => `
@@ -452,15 +500,15 @@ function renderGame() {
 
     const footer = result.solved
         ? `<section class="win-card${game.justSolved ? ' celebrate' : ''}" role="status">
-              <div class="win-boats"><span>${dinghySvg()}</span><span>${longboatSvg()}</span><span>${dinghySvg()}</span></div>
-              <h2>${isLast ? 'Harbor complete!' : 'All moored!'}</h2>
-              <p>${isLast ? 'You solved every level.' : 'Every buoy has its boat.'}</p>
+              <div class="win-boats"><span>${art().single({ variant: 0 })}</span><span>${art().double({ variant: 1 })}</span><span>${art().single({ variant: 2 })}</span></div>
+              <h2>${(isLast ? theme.last : theme.win)[0]}</h2>
+              <p>${(isLast ? theme.last : theme.win)[1]}</p>
               <div class="actions">
                   <a class="btn btn-teal" href="${selectPath()}" data-link>Levels</a>
                   ${isLast ? '' : `<a class="btn btn-coral" href="${levelPath(level.number + 1)}" data-link data-action="next-level">Next Level</a>`}
               </div>
           </section>`
-        : `<p class="hint">${game.tool === 'longboat' && game.pending !== null ? HINTS.longboatPending : HINTS[game.tool]}</p>
+        : `<p class="hint">${words.hint({ dinghy: 'single', longboat: 'double', dot: 'dot' }[game.tool], game.pending !== null)}</p>
           <div class="actions">
               <button class="btn btn-teal" data-action="undo"${game.undo.length ? '' : ' disabled'}>${undoIcon()} Undo</button>
               <button class="btn btn-coral" data-action="reset"${game.boats.length || game.dots.size ? '' : ' disabled'}>${resetIcon()} Reset</button>
@@ -472,7 +520,7 @@ function renderGame() {
                 <a class="icon-btn back" href="${selectPath()}" data-link aria-label="Levels">${chevron('left')}<span>Levels</span></a>
                 <div class="game-title">
                     <h1>Level ${level.number}</h1>
-                    <p>${harborName(chapter)} · ${level.buoys.length} buoys</p>
+                    <p>${harborName(chapter)} · ${level.buoys.length} ${theme.fixed.many}</p>
                 </div>
                 <div class="game-nav">
                     <button class="icon-btn" data-action="prev" aria-label="Previous level"${level.number > 1 ? '' : ' disabled'}>${chevron('left')}</button>
@@ -482,9 +530,9 @@ function renderGame() {
             </header>
 
             <div class="dock" role="toolbar" aria-label="Tools">
-                ${dockButton('dinghy', 'Dinghies', dinghySvg(), counter(result.dinghies, level.dinghies))}
-                ${level.longboats ? dockButton('longboat', 'Longboats', longboatSvg(), counter(result.longboats, level.longboats)) : ''}
-                ${dockButton('dot', 'Dot', dotSvg({ large: true }))}
+                ${dockButton('dinghy', capitalize(theme.single.many), art().single({ variant: 0 }), counter(result.dinghies, level.dinghies))}
+                ${level.longboats ? dockButton('longboat', capitalize(theme.double.many), art().double({ variant: 1 }), counter(result.longboats, level.longboats)) : ''}
+                ${dockButton('dot', 'Dot', art().dot({ large: true }))}
             </div>
 
             <div class="board-area${result.solved ? ' solved' : ''}">
@@ -521,20 +569,49 @@ function showHelp() {
     openDialog(`
         <h2>How to play</h2>
         <ul class="rules">
-            ${rule(buoySvg(), 'One boat per buoy', 'Every buoy gets its own boat, moored directly above, below, left or right of it.')}
-            ${rule(dinghySvg(), 'Dinghies', 'A dinghy covers one square. Pick it in the dock, then tap a square.')}
-            ${rule(longboatSvg(), 'Longboats', 'A longboat covers two side-by-side squares, across or down. One of them must touch its buoy.')}
-            ${rule(`<span class="no-touch">${dinghySvg({ bad: true })}${dinghySvg({ bad: true })}</span>`, 'No touching', 'Boats never touch, not even at the corners.')}
+            ${rule(art().fixed(), `One ${theme.piece.one} per ${theme.fixed.one}`, `Every ${theme.fixed.one} gets its own ${theme.piece.one}, directly above, below, left or right of it.`)}
+            ${rule(art().single({ variant: 0 }), capitalize(theme.single.many), `${capitalize(article(theme.single.one))} covers one square. Pick it in the dock, then tap a square.`)}
+            ${rule(art().double({ variant: 1 }), capitalize(theme.double.many), `${capitalize(article(theme.double.one))} covers two side-by-side squares, across or down. One of them must touch its ${theme.fixed.one}.`)}
+            ${rule(`<span class="no-touch">${art().single({ bad: true, variant: 0 })}${art().single({ bad: true, variant: 2 })}</span>`, 'No touching', `${capitalize(theme.piece.many)} never touch, not even at the corners.`)}
             ${rule('<span class="count met">3</span>', 'Counts', 'The numbers show how many squares are covered in each row and column. They must all match.')}
-            ${rule(dotSvg(), 'Dots and removing', 'Mark squares you know are empty with a dot. Tap any boat to remove it. Right-click also drops a dot; Ctrl+Z undoes.')}
+            ${rule(art().dot(), 'Dots and removing', `Mark squares you know are empty with a dot. Tap any ${theme.piece.one} to remove it. Right-click also drops a dot; Ctrl+Z undoes.`)}
         </ul>`);
+}
+
+/** A small sample board drawn in one theme's colors and art, for the theme picker. */
+function themePreview(t) {
+    const fixed = [1, 3, 10];
+    const cells = Array.from({ length: 12 }, (_, i) => {
+        const row = Math.floor(i / 4);
+        const col = i % 4;
+        const content = fixed.includes(i) ? t.art.fixed() : i === 11 ? t.art.dot() : '';
+        return `<span class="cell${fixed.includes(i) ? ' buoy' : i === 11 ? ' dot' : ''}" data-tint="${(row + col) % 3}" style="grid-area: ${row + 1} / ${col + 1}">${content}</span>`;
+    }).join('');
+    const boats = `
+        <span class="boat" style="grid-area: 1 / 1">${t.art.single({ variant: 0 })}</span>
+        <span class="boat" style="grid-area: 2 / 4">${t.art.single({ variant: 2 })}</span>
+        <span class="boat" style="grid-area: 3 / 1 / span 1 / span 2">${t.art.double({ variant: 1 })}</span>`;
+    return `<span class="theme-preview"><span class="mini-board">${cells}${boats}</span></span>`;
 }
 
 function showSettings() {
     openDialog(
         `<h2>Settings</h2>
+        <section class="setting-group" aria-labelledby="theme-heading">
+            <h3 id="theme-heading">Theme</h3>
+            <div class="theme-grid" role="radiogroup" aria-labelledby="theme-heading">
+                ${themes
+                    .map(
+                        (t) => `<button class="theme-card" data-theme="${t.id}" data-theme-choice="${t.id}" role="radio" aria-checked="${t.id === theme.id}" aria-label="${t.name}: ${t.tagline}">
+                            ${themePreview(t)}
+                            <span class="theme-name">${t.name}</span>
+                        </button>`,
+                    )
+                    .join('')}
+            </div>
+        </section>
         <label class="setting">
-            <div><strong>Highlight mistakes</strong><p>Marks boats that touch another boat or have no buoy beside them.</p></div>
+            <div><strong>Highlight mistakes</strong><p data-mistake-note>${words.mistakeNote()}</p></div>
             <input type="checkbox" class="switch" data-setting="highlight"${store.highlight ? ' checked' : ''}>
         </label>
         <div class="setting danger">
@@ -542,6 +619,21 @@ function showSettings() {
             <button class="btn btn-coral" data-reset-progress>Reset progress</button>
         </div>`,
         (dialog) => {
+            dialog.querySelectorAll('[data-theme-choice]').forEach((card) => {
+                card.addEventListener('click', () => {
+                    applyTheme(card.dataset.themeChoice);
+                    dialog.querySelectorAll('[data-theme-choice]').forEach((other) => other.setAttribute('aria-checked', String(other === card)));
+                    dialog.querySelector('[data-mistake-note]').textContent = words.mistakeNote();
+                    if (game) {
+                        renderGame();
+                        document.title = `Level ${game.level.number} · ${theme.title}`;
+                    } else {
+                        const scroll = window.scrollY;
+                        showSelect();
+                        window.scrollTo(0, scroll);
+                    }
+                });
+            });
             dialog.querySelector('[data-setting="highlight"]').addEventListener('change', (event) => {
                 store.highlight = event.target.checked;
                 saveStore();

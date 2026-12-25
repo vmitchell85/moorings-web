@@ -1,0 +1,77 @@
+/*
+ * Campsite: a forest clearing at night, lit by campfires.
+ */
+[data-theme='campsite'] {
+    --scheme: dark;
+    --bg: #0d1a12;
+    --backdrop: linear-gradient(180deg, #0a1510 0%, #10261a 55%, #1a3320 100%);
+    --text: #f6f1e3;
+    --primary: #4e7a2e;
+    --on-primary: #ffffff;
+    --accent: #f2a640;
+    --on-accent: #1e1206;
+    --danger: #c4422c;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 246 220 / 0.05);
+    --surface: rgb(255 246 220 / 0.07);
+    --surface-strong: rgb(255 246 220 / 0.11);
+    --surface-hover: rgb(255 246 220 / 0.16);
+    --surface-border: rgb(255 246 220 / 0.09);
+    --strip: rgb(13 26 18 / 0.85);
+    --chip-number: rgb(0 0 0 / 0.28);
+    --scrim: rgb(5 12 8 / 0.65);
+    --panel: #17301f;
+    --board: #1b3322;
+    --board-border: #9a6634;
+    --cell: #c9d6ae;
+    --cell-hover: #d8e3c0;
+    --fixed-cell: #e3d3a8;
+    --mistake: #f0b29e;
+}
+
+@keyframes campsite-pulse {
+    50% {
+        opacity: 0.15;
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='campsite']) to ([data-theme]) {
+    /* Mossy ground: three close sage tints with a faint scatter of pine needles. */
+    :scope .cell {
+        background-image:
+            linear-gradient(35deg, transparent 46%, rgb(110 84 40 / 0.12) 47%, rgb(110 84 40 / 0.12) 50%, transparent 51%),
+            linear-gradient(-50deg, transparent 46%, rgb(110 84 40 / 0.1) 47%, rgb(110 84 40 / 0.1) 50%, transparent 51%);
+        background-size: 48% 40%, 36% 52%;
+    }
+
+    :scope .cell[data-tint='1']:not(.buoy):not(.bad) {
+        background-color: #c3d1a6;
+    }
+
+    :scope .cell[data-tint='2']:not(.buoy):not(.bad) {
+        background-color: #cfdab6;
+    }
+
+    :scope .cell:not(.buoy):not(.boat-cell):not(.bad):hover {
+        background-color: var(--cell-hover);
+    }
+
+    :scope .cell.buoy,
+    :scope .cell.bad {
+        background-image: none;
+    }
+
+    :scope .board {
+        box-shadow:
+            inset 0 0 0 2px #5a3a1c,
+            0 20px 40px -20px rgb(0 0 0 / 0.7);
+    }
+
+    :scope .campsite-firefly {
+        fill: #ffe07a;
+        opacity: 0.6;
+        animation: campsite-pulse var(--pulse) ease-in-out infinite;
+        animation-delay: var(--delay);
+    }
+}

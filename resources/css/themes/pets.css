@@ -1,0 +1,68 @@
+/*
+ * Pets: a sunny backyard full of puppies. Sky blue, sunny yellow and fire-engine red.
+ */
+[data-theme='pets'] {
+    --scheme: light;
+    --bg: #8fd3ff;
+    --backdrop: linear-gradient(180deg, #7ccbff 0%, #b5e3ff 50%, #fff0b3 100%);
+    --text: #14304f;
+    --primary: #1e5fc2;
+    --on-primary: #ffffff;
+    --accent: #ffc928;
+    --on-accent: #14304f;
+    --danger: #e53935;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.35);
+    --surface: rgb(255 255 255 / 0.6);
+    --surface-strong: rgb(255 255 255 / 0.8);
+    --surface-hover: rgb(255 255 255 / 0.95);
+    --surface-border: rgb(20 48 79 / 0.12);
+    --strip: rgb(175 224 255 / 0.88);
+    --chip-number: rgb(20 48 79 / 0.12);
+    --scrim: rgb(20 48 79 / 0.45);
+    --panel: #ffffff;
+    --board: #ffffff;
+    --board-border: #1e5fc2;
+    --cell: #9bdb6a;
+    --cell-hover: #b6e98c;
+    --fixed-cell: #e2f3a6;
+    --mistake: #ffb0aa;
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='pets']) to ([data-theme]) {
+    /* Grass squares mown in three slightly different shades. */
+    :scope .cell[data-tint='1'] {
+        --cell: #91d45f;
+    }
+
+    :scope .cell[data-tint='2'] {
+        --cell: #a5e075;
+    }
+
+    /* The board panel is a white picket fence with a bold blue frame. */
+    :scope .board {
+        border-width: 3px;
+        background:
+            repeating-linear-gradient(90deg, #ffffff 0 14px, #e6eef7 14px 16px),
+            #ffffff;
+        box-shadow:
+            0 0 0 4px #ffc928,
+            0 18px 30px -18px rgb(20 48 79 / 0.55);
+    }
+
+    :scope .mini-board {
+        background: repeating-linear-gradient(90deg, #ffffff 0 6px, #e6eef7 6px 7px);
+    }
+
+    /* Yellow is too light to read as text on these light surfaces; use a deep amber instead. */
+    :scope .dock-count.met,
+    :scope .harbor-done,
+    :scope .tile.solved .tile-sub {
+        color: #9a5b00;
+    }
+
+    :scope .win-card h2 {
+        color: #d9480f;
+    }
+}

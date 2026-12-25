@@ -1,0 +1,105 @@
+/*
+ * Scoops: a pastel ice cream parlor. Strawberry buttons, mint for success,
+ * a burnt-caramel orange for danger, on a waffle-cone board.
+ */
+[data-theme='scoops'] {
+    --scheme: light;
+    --bg: #fff3e8;
+    --backdrop: linear-gradient(165deg, #ffd3e1 0%, #fff4e4 50%, #cdf2e0 100%);
+    --text: #4a2c22;
+    --primary: #c2416b;
+    --on-primary: #ffffff;
+    --accent: #1b7f5a;
+    --on-accent: #ffffff;
+    --danger: #b8400e;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.4);
+    --surface: rgb(255 255 255 / 0.65);
+    --surface-strong: rgb(168 105 46 / 0.16);
+    --surface-hover: rgb(168 105 46 / 0.26);
+    --surface-border: rgb(74 44 34 / 0.12);
+    --strip: rgb(255 244 232 / 0.88);
+    --chip-number: rgb(168 105 46 / 0.2);
+    --scrim: rgb(74 44 34 / 0.35);
+    --panel: #fff6ea;
+    --board: #e2b271;
+    --board-border: #a8692e;
+    --cell: #fff3d6;
+    --cell-hover: #fffaeb;
+    --fixed-cell: #fffbf3;
+    --mistake: #f9b9a3;
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='scoops']) to ([data-theme]) {
+    /* Pastel squares: mint, strawberry, vanilla. */
+    :scope .cell[data-tint='0'] {
+        --cell: #cff3e3;
+        --cell-hover: #e0f8ed;
+    }
+
+    :scope .cell[data-tint='1'] {
+        --cell: #ffd6e0;
+        --cell-hover: #ffe5ec;
+    }
+
+    :scope .cell[data-tint='2'] {
+        --cell: #fff3d6;
+        --cell-hover: #fffaeb;
+    }
+
+    /* A light sprinkles texture on ordinary squares. */
+    :scope .cell:not(.buoy):not(.bad) {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cg opacity='0.3'%3E%3Crect x='6' y='8' width='7' height='2.4' rx='1.2' fill='%23F25C8A' transform='rotate(35 9 9)'/%3E%3Crect x='28' y='14' width='7' height='2.4' rx='1.2' fill='%2342A5F5' transform='rotate(-25 31 15)'/%3E%3Crect x='14' y='31' width='7' height='2.4' rx='1.2' fill='%23F5B800' transform='rotate(80 17 32)'/%3E%3Crect x='33' y='35' width='7' height='2.4' rx='1.2' fill='%239B6BDB' transform='rotate(10 36 36)'/%3E%3C/g%3E%3C/svg%3E");
+        background-size: 44px 44px;
+    }
+
+    :scope .mini-board .cell:not(.buoy):not(.bad) {
+        background-size: 22px 22px;
+    }
+
+    /* The cart square: soft cream with a gentle rim. */
+    :scope .cell.buoy {
+        box-shadow: inset 0 0 0 1.5px rgb(168 105 46 / 0.25);
+    }
+
+    /* The mistake square: melted strawberry-caramel with a drip along the top. */
+    :scope .board .cell.bad {
+        background-image: radial-gradient(circle at 20% 0, #f08a6e 0 14%, transparent 15%),
+            radial-gradient(circle at 55% 0, #f08a6e 0 20%, transparent 21%),
+            radial-gradient(circle at 85% 0, #f08a6e 0 11%, transparent 12%);
+    }
+
+    /* Waffle-cone board panel. */
+    :scope .board,
+    :scope .mini-board {
+        background-color: var(--board);
+        background-image: repeating-linear-gradient(45deg, rgb(140 82 30 / 0.28) 0 2px, transparent 2px 14px),
+            repeating-linear-gradient(-45deg, rgb(140 82 30 / 0.28) 0 2px, transparent 2px 14px);
+    }
+
+    :scope .mini-board {
+        background-image: repeating-linear-gradient(45deg, rgb(140 82 30 / 0.28) 0 1px, transparent 1px 7px),
+            repeating-linear-gradient(-45deg, rgb(140 82 30 / 0.28) 0 1px, transparent 1px 7px);
+    }
+
+    :scope .board {
+        box-shadow: 0 18px 34px -18px rgb(122 74 34 / 0.6);
+    }
+
+    :scope .dock-btn.selected {
+        background: color-mix(in srgb, var(--accent) 14%, #ffffff);
+    }
+
+    :scope .btn {
+        box-shadow: 0 6px 14px -8px rgb(74 44 34 / 0.55);
+    }
+
+    :scope .sheet {
+        box-shadow: 0 30px 60px -20px rgb(74 44 34 / 0.5);
+    }
+
+    :scope .switch::after {
+        box-shadow: 0 1px 3px rgb(74 44 34 / 0.35);
+    }
+}

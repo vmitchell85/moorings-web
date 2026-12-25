@@ -1,0 +1,81 @@
+/*
+ * Parked: a parking lot at night. Asphalt bays, white painted lines, EV chargers.
+ */
+[data-theme='parked'] {
+    --scheme: dark;
+    --bg: #1a1c20;
+    --backdrop: linear-gradient(180deg, #17191c 0%, #1f2226 55%, #262a2f 100%);
+    --text: #f3f1ea;
+    --primary: #1b998b;
+    --on-primary: #ffffff;
+    --accent: #f2c14e;
+    --on-accent: #1a1c20;
+    --danger: #d7263d;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.05);
+    --surface: rgb(255 255 255 / 0.07);
+    --surface-strong: rgb(255 255 255 / 0.11);
+    --surface-hover: rgb(255 255 255 / 0.16);
+    --surface-border: rgb(255 255 255 / 0.09);
+    --strip: rgb(26 28 32 / 0.85);
+    --chip-number: rgb(0 0 0 / 0.3);
+    --scrim: rgb(8 9 11 / 0.7);
+    --panel: #24272c;
+    --board: #ecebe4;
+    --board-border: #ecebe4;
+    --cell: #3b3e44;
+    --cell-hover: #474b52;
+    --fixed-cell: #2c4a3b;
+    --mistake: #7a5a12;
+}
+
+@keyframes parked-hazard {
+    0% {
+        background-color: #c98a12;
+    }
+    50% {
+        background-color: #5a4512;
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='parked']) to ([data-theme]) {
+    /* White painted lines between the bays. (.board-area reuses --board as a size, so set it directly.) */
+    :scope .board,
+    :scope .mini-board {
+        background: #ecebe4;
+    }
+
+    /* Subtle asphalt grain, with slight tone shifts square to square. */
+    :scope .cell {
+        background-image:
+            radial-gradient(circle at 30% 40%, rgb(255 255 255 / 0.07) 0 1px, transparent 1.5px),
+            radial-gradient(circle at 70% 75%, rgb(0 0 0 / 0.25) 0 1px, transparent 1.5px);
+        background-size: 7px 7px, 9px 9px;
+    }
+
+    :scope .cell[data-tint='1'] {
+        background-color: #393c41;
+    }
+
+    :scope .cell[data-tint='2'] {
+        background-color: #3e4147;
+    }
+
+    :scope .cell.buoy {
+        background-color: var(--fixed-cell);
+    }
+
+    /* Mistake squares blink slowly like hazard lights. */
+    :scope .cell.bad {
+        background-color: var(--mistake);
+        animation: parked-hazard 1.6s steps(1, end) infinite;
+    }
+
+    :scope .parked-stalls line {
+        stroke: #ffffff;
+        stroke-opacity: 0.05;
+        stroke-width: 3;
+        vector-effect: non-scaling-stroke;
+    }
+}

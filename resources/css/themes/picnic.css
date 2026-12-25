@@ -1,0 +1,79 @@
+/*
+ * Picnic: lunch on the lawn of a sunny park. A shaded park-green UI around bright,
+ * sunlit lawn squares on a wooden picnic-table frame.
+ */
+[data-theme='picnic'] {
+    --scheme: dark;
+    --bg: #13301b;
+    --backdrop: linear-gradient(180deg, #24474a 0%, #1c3d2a 40%, #163420 70%, #12301a 100%);
+    --text: #fbf8ea;
+    --primary: #2f8424;
+    --on-primary: #ffffff;
+    --accent: #ffd43b;
+    --on-accent: #2a2205;
+    --danger: #dc3b32;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 250 220 / 0.05);
+    --surface: rgb(255 250 220 / 0.08);
+    --surface-strong: rgb(255 250 220 / 0.13);
+    --surface-hover: rgb(255 250 220 / 0.18);
+    --surface-border: rgb(255 250 220 / 0.1);
+    --strip: rgb(19 48 27 / 0.88);
+    --chip-number: rgb(0 0 0 / 0.25);
+    --scrim: rgb(6 18 10 / 0.65);
+    --panel: #1b4226;
+    --board: #7a4c22;
+    --board-border: #4a2b10;
+    --cell: #7dbd43;
+    --cell-hover: #8fcb55;
+    --fixed-cell: #b9e27c;
+    --mistake: #f3a38c;
+}
+
+@keyframes picnic-float {
+    to {
+        transform: translate(40px, -24px) rotate(12deg);
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='picnic']) to ([data-theme]) {
+    /*
+     * The :not(... [data-theme]:not(picnic) *) guard keeps these rules out of other themes'
+     * preview cards in the settings picker when the page itself is in the Picnic theme.
+     */
+
+    /* Wooden table planks behind the lawn squares. */
+    :scope .board,
+    :scope .mini-board {
+        background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0) 0 22px, rgb(0 0 0 / 0.22) 22px 24px),
+            linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(0 0 0 / 0.1));
+    }
+
+    /* Subtle mown-grass texture on every square; data-tint shifts the shade a little. */
+    :scope .cell,
+    :scope .cell:not(.buoy):not(.boat-cell):hover {
+        background-image: repeating-linear-gradient(100deg, rgb(255 255 255 / 0) 0 5px, rgb(40 90 20 / 0.13) 5px 6px),
+            repeating-linear-gradient(80deg, rgb(255 255 255 / 0) 0 9px, rgb(255 255 255 / 0.1) 9px 10px);
+    }
+
+    :scope .cell[data-tint='1']:not(.buoy):not(.bad) {
+        background-color: #78b83f;
+    }
+
+    :scope .cell[data-tint='2']:not(.buoy):not(.bad) {
+        background-color: #82c247;
+    }
+
+    :scope .cell:not(.buoy):not(.boat-cell):not(.bad):hover {
+        background-color: var(--cell-hover);
+    }
+
+    :scope .cell.buoy {
+        box-shadow: inset 0 0 10px rgb(255 240 150 / 0.55);
+    }
+
+    :scope .picnic-seed > g {
+        animation: picnic-float var(--float) ease-in-out infinite alternate;
+    }
+}

@@ -31,6 +31,7 @@ class MooringsController extends Controller
     {
         return view('moorings', [
             'levels' => array_values($this->levels->all()),
+            'themes' => json_decode((string) file_get_contents(resource_path('data/themes.json')), true, flags: JSON_THROW_ON_ERROR),
             'levelNumber' => $levelNumber,
         ]);
     }

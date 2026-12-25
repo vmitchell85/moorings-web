@@ -1,0 +1,86 @@
+/*
+ * Garden: a light spring garden. Leaf greens, blossom pink, butter yellow, sky blue.
+ */
+[data-theme='garden'] {
+    --scheme: light;
+    --bg: #eaf6fb;
+    --backdrop: linear-gradient(180deg, #d6eefa 0%, #eaf6ef 45%, #e2f2cf 75%, #cfe8b4 100%);
+    --text: #2f3a1f;
+    --primary: #3f8a3a;
+    --on-primary: #ffffff;
+    --accent: #f6c945;
+    --on-accent: #3a2c08;
+    --danger: #c9405a;
+    --on-danger: #ffffff;
+    --surface-faint: rgb(255 255 255 / 0.4);
+    --surface: rgb(255 255 255 / 0.55);
+    --surface-strong: rgb(255 255 255 / 0.78);
+    --surface-hover: rgb(255 255 255 / 0.92);
+    --surface-border: rgb(63 90 40 / 0.16);
+    --strip: rgb(240 248 236 / 0.88);
+    --chip-number: rgb(47 58 31 / 0.1);
+    --scrim: rgb(40 55 30 / 0.4);
+    --panel: #f7fbef;
+    --board: #c9955f;
+    --board-border: #8a5a2e;
+    --cell: #e6eecb;
+    --cell-hover: #f0f5da;
+    --fixed-cell: #fbe6a6;
+    --mistake: #e3d7c2;
+}
+
+@keyframes garden-drift {
+    to {
+        transform: translateX(80px);
+    }
+}
+
+@keyframes garden-flutter {
+    to {
+        transform: translate(60px, 30px);
+    }
+}
+
+/* Scoped so these rules stop at any nested element showing another theme, such as a settings preview. */
+@scope ([data-theme='garden']) to ([data-theme]) {
+    /* Honey yellow is too pale as text on a light page: darken where the accent is a text color. */
+    :scope .harbor-done,
+    :scope .tile.solved .tile-sub,
+    :scope .dock-count.met,
+    :scope .win-card h2 {
+        color: #8a6200;
+    }
+
+    :scope .tile.solved {
+        border-color: #d9a520;
+    }
+
+    /* Lawn and soil squares, slightly varied. */
+    :scope .cell[data-tint='1']:not(.buoy):not(.bad) {
+        background: #e1ebc3;
+    }
+
+    :scope .cell[data-tint='2']:not(.buoy):not(.bad) {
+        background: #ebeed2;
+    }
+
+    :scope .cell:not(.buoy):not(.boat-cell):not(.bad):hover {
+        background: var(--cell-hover);
+    }
+
+    :scope .board {
+        background: repeating-linear-gradient(90deg, #c9955f 0 22px, #c08a54 22px 24px, #cf9c66 24px 46px);
+        box-shadow: inset 0 0 0 2px #e2b47f, 0 18px 32px -20px rgb(80 50 20 / 0.55);
+    }
+
+    :scope .garden-cloud {
+        fill: #ffffff;
+        opacity: 0.55;
+        animation: garden-drift var(--drift) ease-in-out infinite alternate;
+    }
+
+    :scope .garden-petal {
+        opacity: 0.35;
+        animation: garden-flutter var(--drift) ease-in-out var(--delay) infinite alternate;
+    }
+}
